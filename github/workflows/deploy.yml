@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Basket – fresh food & kitchen essentials</title>
+<meta name="theme-color" content="#c8321f">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+:root{--ink:#2b1d16;--mute:#7a6a60;--bg:#fff8ee;--card:#fff;--red:#c8321f;--gold:#f6a21e;--leaf:#2f7d3b;--line:#f0e2d0}
+@media (prefers-color-scheme:dark){:root{--ink:#f6ebe0;--mute:#b9a899;--bg:#1d1511;--card:#2a1f19;--red:#ef6a55;--gold:#f6b13f;--leaf:#6fc07c;--line:#41322a}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;padding-bottom:84px}
+button,input,textarea{font:inherit;color:inherit}
+header{background:var(--red);color:#fff;padding:10px 16px;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px}
+@media (prefers-color-scheme:dark){header{background:#8f2416}}
+header h1{margin:0;font-size:1.3rem;font-family:Georgia,serif;flex:1;white-space:nowrap}
+.hb{background:rgba(255,255,255,.18);border:0;border-radius:999px;color:#fff;padding:8px 14px;cursor:pointer;font-weight:700}
+.hero{background:linear-gradient(135deg,var(--gold),#f4c05a);color:#2b1d16;padding:22px 16px}
+.hero div{max-width:980px;margin:0 auto}
+.hero h2{margin:0 0 4px;font-family:Georgia,serif;font-size:1.6rem}
+.hero p{margin:0 0 12px}
+.hero input{width:100%;max-width:520px;padding:13px 16px;border:0;border-radius:999px;font-size:1rem;color:#2b1d16;background:#fff}
+main{max-width:980px;margin:0 auto;padding:14px 16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 15px;cursor:pointer;white-space:nowrap;font-weight:600}
+.chip[aria-pressed=true]{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px}
+.p{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.pic{height:118px;display:grid;place-items:center;font-size:3.4rem;background:var(--line);position:relative}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;top:8px;left:8px;background:var(--red);color:#fff;font-size:.72rem;font-weight:700;border-radius:6px;padding:2px 7px;z-index:1}
+.pb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px;flex:1}
+.pb h3{margin:0;font-size:.98rem}
+.u{color:var(--mute);font-size:.8rem}
+.pr{font-weight:700;font-size:1.05rem}
+.pr s{color:var(--mute);font-weight:400;font-size:.8rem;margin-left:5px}
+.add{margin-top:auto;border:0;background:var(--leaf);color:#fff;border-radius:10px;padding:10px;font-weight:700;cursor:pointer}
+.qty{margin-top:auto;display:flex;align-items:center;justify-content:space-between;border:2px solid var(--leaf);border-radius:10px;font-weight:700}
+.qty button{background:none;border:0;font-size:1.3rem;width:42px;height:38px;cursor:pointer;color:var(--leaf)}
+.empty{color:var(--mute);padding:30px 0;text-align:center}
+.bar{position:fixed;left:12px;right:12px;bottom:12px;z-index:6;max-width:620px;margin:auto;background:var(--leaf);color:#fff;border:0;border-radius:14px;padding:14px 18px;display:none;justify-content:space-between;font-weight:700;cursor:pointer;font-size:1rem;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.bar.on{display:flex}
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:9}
+.shade.on{display:block}
+aside{position:fixed;top:0;right:0;bottom:0;width:min(430px,100%);background:var(--card);z-index:10;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column}
+aside.on{transform:none}
+.hd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.hd h2{margin:0;font-size:1.15rem;font-family:Georgia,serif}
+.body{flex:1;overflow:auto;padding:12px 16px}
+.row{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.row .n{flex:1;font-size:.92rem}.row .n small{display:block;color:var(--mute)}
+.row .qty{width:100px;margin:0}
+.sum{margin:12px 0}.sum div{display:flex;justify-content:space-between;padding:2px 0}
+.sum .t{font-weight:700;font-size:1.1rem;border-top:1px dashed var(--line);margin-top:6px;padding-top:8px}
+label{display:block;font-size:.82rem;color:var(--mute);margin:10px 0 4px}
+.f{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.pay{display:flex;gap:8px;flex-wrap:wrap}
+.pay label{flex:1 1 140px;margin:0;display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink)}
+.note{color:var(--red);font-size:.85rem;min-height:1.2em;margin:8px 0 0}
+.send{width:100%;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:700;padding:14px;cursor:pointer;margin-top:6px;font-size:1rem}
+.send:disabled{opacity:.55;cursor:wait}
+.link{background:none;border:0;color:var(--red);cursor:pointer;text-decoration:underline;padding:4px 0}
+dialog{border:0;border-radius:18px;padding:0;width:min(400px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.tabs{display:flex}.tabs button{flex:1;padding:14px;border:0;background:var(--bg);font-weight:700;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--card);box-shadow:inset 0 -3px var(--red)}
+.dl{padding:6px 20px 20px}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;z-index:20;display:none;max-width:92vw}
+.done{text-align:center;padding:30px 10px}.done b{font-size:1.3rem}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){aside{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="store"></h1>
+  <button class="hb" id="acct">Login</button>
+</header>
+<div class="hero"><div><h2 id="tag"></h2><p>Order in a minute. We deliver to your door.</p>
+<input id="q" type="search" placeholder="Search atta, dal, masala, oil..." aria-label="Search products"></div></div>
+<main>
+  <div class="chips" id="chips" role="group" aria-label="Categories"></div>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="none" hidden>Nothing found. Try another word.</p>
+</main>
+<button class="bar" id="bar"><span id="bn"></span><span id="bt"></span></button>
+<div class="toast" id="toast" role="status"></div>
+
+<div class="shade" id="shade"></div>
+<aside id="cart" aria-label="Your cart">
+  <div class="hd"><h2>Your order</h2><button class="chip" id="close">Close</button></div>
+  <div class="body">
+    <div id="lines"></div><div class="sum" id="sum"></div>
+    <div id="form">
+      <label for="nm">Name</label><input class="f" id="nm" autocomplete="name">
+      <label for="ph">Phone number</label><input class="f" id="ph" inputmode="tel" autocomplete="tel">
+      <label for="ad">Delivery address</label><textarea class="f" id="ad" rows="3" autocomplete="street-address" placeholder="House no, society, landmark"></textarea>
+      <label>Payment</label>
+      <div class="pay"><label><input type="radio" name="pay" value="Pay now with UPI" checked> Pay now (UPI)</label><label><input type="radio" name="pay" value="Cash on delivery"> Cash on delivery</label><label><input type="radio" name="pay" value="UPI on delivery"> UPI on delivery</label></div>
+      <p class="note" id="note" role="alert"></p>
+      <button class="send" id="send">Place order</button>
+    </div>
+    <div id="ok" class="done" hidden></div>
+  </div>
+</aside>
+
+<dialog id="dlg">
+  <div id="authv">
+    <div class="tabs" role="tablist"><button id="t1" role="tab" aria-selected="true">Login</button><button id="t2" role="tab" aria-selected="false">Create account</button></div>
+    <div class="dl">
+      <div id="nmw" hidden><label for="an">Your name</label><input class="f" id="an" autocomplete="name"></div>
+      <label for="ae">Email</label><input class="f" id="ae" type="email" autocomplete="email">
+      <label for="apw">Password (6+ characters)</label><input class="f" id="apw" type="password" autocomplete="current-password">
+      <p class="note" id="anote" role="alert"></p>
+      <button class="send" id="go">Login</button>
+      <button class="link" id="forgot">Forgot password?</button>
+      <button class="link" id="x1" style="float:right">Close</button>
+    </div>
+  </div>
+  <div id="acv" class="dl" hidden>
+    <h2 style="font-family:Georgia,serif" id="who"></h2><div class="u" id="mail"></div>
+    <label for="sp">Phone</label><input class="f" id="sp" inputmode="tel">
+    <label for="sa">Saved address</label><textarea class="f" id="sa" rows="3"></textarea>
+    <button class="send" id="sv">Save details</button>
+    <button class="link" id="out">Log out</button>
+    <button class="link" id="x2" style="float:right">Close</button>
+  </div>
+</dialog>
+
+<script type="module">
+/* ===== EDIT THIS SECTION ===== */
+const CONFIG={
+  storeName:"Daily Basket", tagline:"Fresh food & kitchen essentials",
+  whatsapp:"919999999999",       // backup: your number, country code, no +
+  deliveryFee:20, freeDeliveryAbove:499, minOrder:150,
+  requireLogin:true,             // customers must login to place an order
+  upiId:"",                      // your UPI ID for "Pay now", e.g. "yourname@okaxis"
+  firebase:{apiKey:"",authDomain:"",projectId:"",appId:""},          // from Firebase console
+  emailjs:{publicKey:"",serviceId:"",templateId:""}                   // from EmailJS dashboard
+};
+// Photos: save as img/<id>.jpg (img/1.jpg, img/2.jpg ...). Emoji shows until a photo exists.
+const PRODUCTS=[
+  {id:1,name:"Wheat Atta",unit:"5 kg",price:230,mrp:250,cat:"Staples",emoji:"🌾"},
+  {id:2,name:"Basmati Rice",unit:"1 kg",price:95,cat:"Staples",emoji:"🍚"},
+  {id:3,name:"Toor Dal",unit:"1 kg",price:150,mrp:165,cat:"Staples",emoji:"🫘"},
+  {id:4,name:"Moong Dal",unit:"1 kg",price:125,cat:"Staples",emoji:"🥣"},
+  {id:5,name:"Sugar",unit:"1 kg",price:46,cat:"Staples",emoji:"🍬"},
+  {id:6,name:"Iodised Salt",unit:"1 kg",price:28,cat:"Staples",emoji:"🧂"},
+  {id:7,name:"Refined Oil",unit:"1 L",price:140,mrp:150,cat:"Oils & Masala",emoji:"🫒"},
+  {id:8,name:"Mustard Oil",unit:"1 L",price:165,cat:"Oils & Masala",emoji:"🌻"},
+  {id:9,name:"Turmeric Powder",unit:"200 g",price:42,cat:"Oils & Masala",emoji:"🟡"},
+  {id:10,name:"Red Chilli Powder",unit:"200 g",price:55,cat:"Oils & Masala",emoji:"🌶️"},
+  {id:11,name:"Tea Leaves",unit:"500 g",price:230,cat:"Snacks & Tea",emoji:"🍵"},
+  {id:12,name:"Biscuits",unit:"pack of 6",price:60,cat:"Snacks & Tea",emoji:"🍪"},
+  {id:13,name:"Fresh Tomatoes",unit:"1 kg",price:40,cat:"Fresh",emoji:"🍅"},
+  {id:14,name:"Onions",unit:"1 kg",price:35,cat:"Fresh",emoji:"🧅"},
+  {id:15,name:"Potatoes",unit:"1 kg",price:30,cat:"Fresh",emoji:"🥔"},
+  {id:16,name:"Milk",unit:"1 L",price:68,cat:"Fresh",emoji:"🥛"}
+];
+const ICON={All:"🍽️",Staples:"🌾","Oils & Masala":"🌶️","Snacks & Tea":"🍪",Fresh:"🥬"};
+/* ===== END EDIT SECTION ===== */
+
+const $=s=>document.querySelector(s), rs=n=>"₹"+n.toLocaleString("en-IN");
+let cart={},cat="All",term="",user=null,auth=null,fb=null,tab="login";
+try{cart=JSON.parse(localStorage.getItem("cart")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("cart",JSON.stringify(cart))}catch(e){}};
+const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",3500)};
+const prof=()=>{try{return JSON.parse(localStorage.getItem("prof_"+(user?user.uid:"guest"))||"{}")}catch(e){return{}}};
+
+$("#store").textContent=CONFIG.storeName; $("#tag").textContent=CONFIG.tagline;
+const cats=["All",...new Set(PRODUCTS.map(p=>p.cat))];
+const drawChips=()=>$("#chips").innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c===cat}" data-c="${c}">${ICON[c]||"🍴"} ${c}</button>`).join("");
+function drawGrid(){
+  const l=PRODUCTS.filter(p=>(cat==="All"||p.cat===cat)&&p.name.toLowerCase().includes(term));
+  $("#none").hidden=l.length>0;
+  $("#grid").innerHTML=l.map(p=>{
+    const q=cart[p.id]||0, off=p.mrp?Math.round((p.mrp-p.price)/p.mrp*100):0;
+    return `<div class="p"><div class="pic">${off?`<span class="tag">${off}% off</span>`:""}<span aria-hidden="true">${p.emoji}</span><img src="${p.img||"img/"+p.id+".jpg"}" alt="${p.name}" loading="lazy" onerror="this.remove()"></div>
+    <div class="pb"><h3>${p.name}</h3><div class="u">${p.unit}</div><div class="pr">${rs(p.price)}${p.mrp?`<s>${rs(p.mrp)}</s>`:""}</div>
+    ${q?`<div class="qty"><button data-m="${p.id}" aria-label="Remove one ${p.name}">−</button><b>${q}</b><button data-a="${p.id}" aria-label="Add one ${p.name}">+</button></div>`:`<button class="add" data-a="${p.id}">Add</button>`}</div></div>`;
+  }).join("");
+}
+function totals(){let sub=0,n=0;for(const id in cart){const p=PRODUCTS.find(x=>x.id==id);if(p){sub+=p.price*cart[id];n+=cart[id]}}
+  const fee=!sub||sub>=CONFIG.freeDeliveryAbove?0:CONFIG.deliveryFee;return{sub,n,fee,total:sub+fee}}
+function drawCart(){
+  const t=totals();
+  $("#bar").classList.toggle("on",t.n>0);$("#bn").textContent=t.n+" item"+(t.n>1?"s":"")+" · View cart";$("#bt").textContent=rs(t.total);
+  const ids=Object.keys(cart);
+  $("#lines").innerHTML=ids.length?ids.map(id=>{const p=PRODUCTS.find(x=>x.id==id);
+    return `<div class="row"><div class="n">${p.name}<small>${p.unit} · ${rs(p.price)}</small></div><div class="qty"><button data-m="${id}" aria-label="Remove one">−</button><b>${cart[id]}</b><button data-a="${id}" aria-label="Add one">+</button></div><b>${rs(p.price*cart[id])}</b></div>`}).join(""):`<p class="empty">Your cart is empty.</p>`;
+  $("#sum").innerHTML=t.n?`<div><span>Items</span><span>${rs(t.sub)}</span></div><div><span>Delivery</span><span>${t.fee?rs(t.fee):"Free"}</span></div>${t.fee?`<div class="u">Add ${rs(CONFIG.freeDeliveryAbove-t.sub)} more for free delivery</div>`:""}<div class="t"><span>Total</span><span>${rs(t.total)}</span></div>`:"";
+  $("#form").hidden=!t.n;
+}
+const change=(id,d)=>{cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];save();drawGrid();drawCart()};
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.a)change(b.dataset.a,1);else if(b.dataset.m)change(b.dataset.m,-1);
+  else if(b.dataset.c){cat=b.dataset.c;drawChips();drawGrid()}});
+$("#q").oninput=e=>{term=e.target.value.trim().toLowerCase();drawGrid()};
+const drawer=on=>{$("#cart").classList.toggle("on",on);$("#shade").classList.toggle("on",on);
+  if(on){$("#ok").hidden=true;prefill();drawCart()}};
+$("#bar").onclick=()=>drawer(true);$("#close").onclick=$("#shade").onclick=()=>drawer(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")drawer(false)});
+function prefill(){const p=prof();if(user&&!$("#nm").value)$("#nm").value=user.displayName||"";if(!$("#ph").value)$("#ph").value=p.phone||"";if(!$("#ad").value)$("#ad").value=p.address||""}
+
+/* ---- account ---- */
+const dlg=$("#dlg");
+function drawUser(){$("#acct").textContent=user?"Hi, "+(user.displayName||"there").split(" ")[0]:"Login"}
+function setTab(t){tab=t;$("#t1").ariaSelected=t==="login";$("#t2").ariaSelected=t==="signup";
+  $("#nmw").hidden=t==="login";$("#go").textContent=t==="login"?"Login":"Create account";$("#anote").textContent="";
+  $("#apw").autocomplete=t==="login"?"current-password":"new-password"}
+function openAcct(){
+  if(!auth){toast("Login is not set up yet. Add your Firebase keys in index.html.");return}
+  const v=!!user;$("#authv").hidden=v;$("#acv").hidden=!v;
+  if(v){$("#who").textContent=user.displayName||"Your account";$("#mail").textContent=user.email;const p=prof();$("#sp").value=p.phone||"";$("#sa").value=p.address||""}
+  dlg.showModal();
+}
+$("#acct").onclick=openAcct;$("#x1").onclick=$("#x2").onclick=()=>dlg.close();
+$("#t1").onclick=()=>setTab("login");$("#t2").onclick=()=>setTab("signup");
+const errs={"auth/invalid-credential":"Wrong email or password.","auth/email-already-in-use":"This email already has an account. Try Login.","auth/weak-password":"Password needs at least 6 characters.","auth/invalid-email":"Enter a valid email.","auth/too-many-requests":"Too many tries. Wait a few minutes."};
+$("#go").onclick=async()=>{
+  const e=$("#ae").value.trim(),p=$("#apw").value,n=$("#an").value.trim(),note=$("#anote");note.textContent="";
+  if(tab==="signup"&&!n){note.textContent="Enter your name.";return}
+  try{
+    if(tab==="signup"){const c=await fb.createUserWithEmailAndPassword(auth,e,p);await fb.updateProfile(c.user,{displayName:n});user=auth.currentUser}
+    else await fb.signInWithEmailAndPassword(auth,e,p);
+    drawUser();dlg.close();toast("Welcome!");
+  }catch(x){note.textContent=errs[x.code]||"Something went wrong. Try again."}
+};
+$("#forgot").onclick=async()=>{const e=$("#ae").value.trim(),note=$("#anote");
+  if(!e){note.textContent="Type your email first.";return}
+  try{await fb.sendPasswordResetEmail(auth,e);note.style.color="var(--leaf)";note.textContent="Reset link sent. Check your inbox."}catch(x){note.textContent=errs[x.code]||"Could not send reset email."}};
+$("#sv").onclick=()=>{try{localStorage.setItem("prof_"+user.uid,JSON.stringify({phone:$("#sp").value.trim(),address:$("#sa").value.trim()}))}catch(e){}toast("Details saved");dlg.close()};
+$("#out").onclick=async()=>{await fb.signOut(auth);dlg.close()};
+
+/* ---- place order ---- */
+$("#send").onclick=async()=>{
+  const t=totals(),nm=$("#nm").value.trim(),ph=$("#ph").value.trim(),ad=$("#ad").value.trim(),note=$("#note");note.textContent="";
+  if(CONFIG.requireLogin&&auth&&!user){drawer(false);openAcct();return}
+  if(t.sub<CONFIG.minOrder){note.textContent="Minimum order is "+rs(CONFIG.minOrder)+". Add "+rs(CONFIG.minOrder-t.sub)+" more.";return}
+  if(!nm||!ad||ph.replace(/\D/g,"").length<10){note.textContent="Enter your name, a 10-digit phone number and your address.";return}
+  const pay=document.querySelector("input[name=pay]:checked").value, id="DB"+Date.now().toString().slice(-6), online=pay==="Pay now with UPI";
+  const items=Object.keys(cart).map((k,i)=>{const p=PRODUCTS.find(x=>x.id==k);return `${i+1}. ${p.name} (${p.unit}) x ${cart[k]} = ${rs(p.price*cart[k])}`}).join("\n");
+  const btn=$("#send");btn.disabled=true;btn.textContent="Placing order...";
+  try{
+    const E=CONFIG.emailjs;if(!E.publicKey)throw new Error("noemail");
+    await emailjs.send(E.serviceId,E.templateId,{order_id:id,customer_name:nm,customer_email:user?user.email:"guest",phone:ph,address:ad,payment:online?"UPI pay-now (check your UPI app before delivery)":pay,items,subtotal:rs(t.sub),delivery:t.fee?rs(t.fee):"Free",total:rs(t.total)},{publicKey:E.publicKey});
+    cart={};save();drawGrid();drawCart();
+    const wa="https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent("Hi, I placed order "+id+" (Total "+rs(t.total)+").");
+    $("#form").hidden=true;$("#sum").innerHTML="";$("#lines").innerHTML="";
+    let pb="";
+    if(online&&CONFIG.upiId){
+      const uq=`pa=${CONFIG.upiId}&pn=${encodeURIComponent(CONFIG.storeName)}&am=${t.total.toFixed(2)}&cu=INR&tn=${id}&tr=${id}`;
+      let qr="";try{const c=qrcode(0,"M");c.addData("upi://pay?"+uq);c.make();qr=c.createImgTag(4)}catch(e){}
+      const ch="class=\"chip\" style=\"flex:1;text-align:center;text-decoration:none;color:inherit\"";
+      pb=`<p><b>Pay ${rs(t.total)} now</b></p><a class="send" style="display:block;text-decoration:none" href="upi://pay?${uq}">Pay with any UPI app</a><div style="display:flex;gap:8px;margin-top:8px"><a ${ch} href="gpay://upi/pay?${uq}">GPay</a><a ${ch} href="phonepe://pay?${uq}">PhonePe</a><a ${ch} href="paytmmp://pay?${uq}">Paytm</a></div><p class="u">On a computer? Scan with any UPI app:</p>${qr}<p class="u">UPI ID: ${CONFIG.upiId}</p>`;
+    }
+    $("#ok").hidden=false;$("#ok").innerHTML=`<div style="font-size:3rem">🎉</div><b>Order placed!</b><p>Order ID <b>${id}</b>. We will call you to confirm.</p>${pb}<a class="link" href="${wa}" target="_blank" rel="noopener">Message us on WhatsApp</a>`;
+  }catch(x){
+    const msg=`*New order ${id} – ${CONFIG.storeName}*\n\n${items}\n\nItems: ${rs(t.sub)}\nDelivery: ${t.fee?rs(t.fee):"Free"}\n*Total: ${rs(t.total)}*\n\nName: ${nm}\nPhone: ${ph}\nAddress: ${ad}\nPayment: ${pay}`;
+    window.open("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(msg),"_blank");
+    toast(x.message==="noemail"?"Email is not set up, so the order opened on WhatsApp.":"Email failed, so the order opened on WhatsApp.");
+  }
+  btn.disabled=false;btn.textContent="Place order";
+};
+
+drawChips();drawGrid();drawCart();
+if(CONFIG.emailjs.publicKey&&window.emailjs)emailjs.init({publicKey:CONFIG.emailjs.publicKey});
+if(CONFIG.firebase.apiKey){
+  const V="10.12.2",A=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),B=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+  fb=B;auth=B.getAuth(A.initializeApp(CONFIG.firebase));
+  B.onAuthStateChanged(auth,u=>{user=u;drawUser();prefill()});
+}
+</script>
+</body>
+</html>
